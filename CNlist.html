@@ -252,7 +252,9 @@
     <details class="card" id="listCard" open>
       <summary>遊戲清單</summary>
       <ul id="list"></ul>
-      <p class="hint" id="emptyHint">正在載入遊戲清單…第一次開啟會把 26 款遊戲存進這台裝置的瀏覽器，可能需要幾秒。</p>
+      <p class="hint" id="emptyHint">清單還沒有遊戲。請匯入一次遊戲檔（.zip、.nes 或整個遊戲資料夾），之後打開網頁就會直接列出。檔案只存在這台裝置的瀏覽器，不會上傳。</p>
+      <p><button class="btn primary" id="bImport" type="button">匯入遊戲檔</button> <button class="btn" id="bImportDir" type="button">選擇資料夾</button></p>
+      <input type="file" id="importFiles" multiple hidden><input type="file" id="importDir" webkitdirectory hidden>
     </details>
 
     <details class="card" id="gameHelp" open hidden>
@@ -412,7 +414,53 @@ async function renderList() {
   }
 }
 
+// 解開 .zip 與打包過的 games/*.js，轉成一般的 .nes / .sav 檔。內容只當資料解析，不會執行。
+async function unzip(file) {
+  const u8 = new Uint8Array(await file.arrayBuffer()), v = new DataView(u8.buffer), out = [];
+  let e = u8.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("不是有效的 zip");
+  let p = v.getUint32(e + 16, true);
+  for (let n = v.getUint16(e + 10, true); n > 0; n--) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl)), at = v.getUint32(p + 42, true);
+    p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+    if (!/\.(nes|sav|js)$/i.test(name) || (method !== 0 && method !== 8)) continue;
+    const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+    let body = new Blob([u8.subarray(start, start + size)]);
+    if (method === 8) body = await new Response(body.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    out.push(new File([body], name.split("/").pop()));
+  }
+  return out;
+}
+async function expandFiles(files) {
+  const all = [];
+  for (const f of files) {
+    if (!/\.zip$/i.test(f.name)) { all.push(f); continue; }
+    try { all.push(...await unzip(f)); } catch (e) { status(`「${f.name}」無法解壓縮`); }
+  }
+  const packed = all.filter((f) => /^(rom|sav)\d+\.js$/i.test(f.name));
+  const out = all.filter((f) => /\.(nes|sav)$/i.test(f.name));
+  if (!packed.length) return out;
+  const names = {};
+  const list = all.find((f) => f.name.toLowerCase() === "list.js");
+  try {
+    const t = list && await list.text();
+    const info = t ? JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)) : await getList();
+    for (const g of [...(info.roms || []), ...(info.saves || [])]) names[g.js] = g.name;
+  } catch (e) {}
+  for (const f of packed) {
+    const m = /PACKED_DATA\s*=\s*"([^"]*)"/.exec(await f.text());
+    if (!m) continue;
+    const ext = /^rom/i.test(f.name) ? ".nes" : ".sav";
+    out.push(new File([Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0))], names[f.name] || f.name.replace(/\.js$/i, ext)));
+  }
+  return out;
+}
 async function addFiles(files) {
+  status("匯入中…", true);
+  files = await expandFiles(files);
+  if (!files.length) status("沒有找到遊戲檔（.nes 或 .zip）");
   let roms = 0, savs = 0;
   const savBases = [];
   for (const f of files) {
@@ -442,6 +490,12 @@ addEventListener("drop", (e) => {
   e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging");
   addFiles([...e.dataTransfer.files]);
 });
+
+for (const [btn, input] of [["#bImport", "#importFiles"], ["#bImportDir", "#importDir"]]) {
+  $(btn).onclick = () => $(input).click();
+  $(input).onchange = async (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) await addFiles(fs); };
+}
+if (!("webkitdirectory" in $("#importDir")) || matchMedia("(pointer: coarse)").matches) $("#bImportDir").hidden = true;
 
 /* ---------- 畫面 ---------- */
 const ctx = $("#screen").getContext("2d");
@@ -1043,7 +1097,7 @@ async function syncFromFolder() {
       if (!buf || !parseHeader(new Uint8Array(buf))) continue;
       await dbPut("roms", rom.name, buf);
       have ? updated++ : added++;
-    } catch (e) {}
+    } catch (e) { return; } // 網站沒有附遊戲檔，改由使用者匯入
   }
   // 電池存檔：瀏覽器裡還沒有這個遊戲的進度時才匯入，不會蓋掉在網頁上玩的進度
   for (const sav of info.saves || []) {
