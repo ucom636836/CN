@@ -31,7 +31,9 @@ for f,ranges in (('heads.txt',((0xa7390,0xa7768,12),)),('sites.txt',((0xaa660,0x
    if 0x826a000<=u(x)<0x8282000 and orig(x) in table:used.add(orig(x));trans(x,table[orig(x)])
  assert used==set(table),set(table)-used
 E.install();E.finish()
-assert cursor<len(E.out)
+import graphics
+graphics.install()
+assert cursor<0x4a0000
 Path('Monopoly-zh-TW.gba').write_bytes(E.out)
 # 網頁用修補檔：gzip( 重複 [位移 u32, 長度 u32, 內容] )，只含新增與變更的部分，不含原版 ROM
 import gzip,struct

@@ -26,7 +26,7 @@ python apply.py 原版.gba 中文版.gba
 
 ## 修改翻譯並重建
 
-翻譯文字在 `translation/` 的 `main.txt`、`help.txt`、`heads.txt`、`sites.txt`。
+翻譯文字在 `translation/` 的 `main.txt`、`help.txt`、`heads.txt`、`sites.txt`。暫停選單和棋盤圖案由 `graphics.py` 重畫。
 先執行 `pip install keystone-engine capstone`，把環境變數 `MONOPOLY_ROM` 設為原版 ROM 的路徑，再執行：
 
 ```
@@ -37,7 +37,7 @@ python translation/build.py
 
 ## 尚未中文化
 
-棋盤圖案字（GO、JAIL 等）、暫停選單、製作名單。玩家名字只能輸入英文字母。
+製作名單、MONOPOLY 商標、遊戲狀況頁小棋盤上的 TAX 圖示，以及法國、西班牙、德國棋盤的圖案字。玩家名字只能輸入英文字母。
 
 ## 授權
 
