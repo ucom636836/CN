@@ -80,9 +80,9 @@ async function boot(file){
  core.addCoreCallbacks({saveDataUpdatedCallback:()=>{core.FSSync()}})
  nes=core;running=true; if(chinese)startSharpDisplay(canvas)
  $('#overlay').hidden=true;$('#pause').disabled=false
- $('#hint').textContent=file.name+(chinese?' ・ 已套用繁體中文':'')+' ・ 換遊戲請重新整理'
+ $('#hint').textContent=file.name+(chinese?' ・ 已套用繁體中文':'')+' ・ 點一下畫面開啟聲音'
  $('#again').hidden=true;$('#rom').parentElement.hidden=true
- remember({name:file.name,bytes:original}).catch(()=>{})
+ if(chinese)remember({name:file.name,bytes:original}).catch(()=>{})
  }catch(err){$('#hint').textContent=err.message;$('#rom').disabled=$('#join').disabled=false;$('#rom').value=''}
 }
 
@@ -98,5 +98,8 @@ const remember=v=>store('readwrite',s=>s.put(v,'last'))
 store('readonly',s=>s.get('last')).then(v=>{
  if(!v||nes)return
  $('#again').hidden=false
- $('#again').onclick=()=>boot(new File([v.bytes],v.name))
+ const start=()=>boot(new File([v.bytes],v.name))
+ $('#again').onclick=start
+ // 選過 ROM 就直接開始；用邀請連結進來的是 2P，不啟動。
+ if(crossOriginIsolated&&!guest&&!new URLSearchParams(location.search).has('room'))start()
 }).catch(()=>{})
