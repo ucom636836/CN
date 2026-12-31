@@ -22,7 +22,7 @@ const KEYS=Object.fromEntries(['KeyZ','KeyX','ShiftLeft','Enter','ArrowUp','Arro
 const held=new Set()
 function sync(p,b){
  if(!running||p!==owner)return
- const on=p===1?touch[b]:remote[b]
+ const on=p===1?touch[b]:remotes[p]>>b&1
  if(held.has(b)===!!on)return
  if(on){held.add(b);nes.buttonPress(names[b])}
  else{held.delete(b);nes.buttonUnpress(names[b])}
@@ -33,11 +33,11 @@ function release(){
 }
 function choose(p){
  release();owner=p
- $('#turn').textContent=p===1?'交給 2P':'收回 1P'
- $('#notice').textContent=p+'P 操作中'
+ for(let b=0;b<10;b++)sync(p,b)
+ window.turnChanged?.()
 }
-window.resetTurn=()=>{choose(1);$('#turn').hidden=true;$('#rom').disabled=!!nes;$('#pause').disabled=!nes}
-$('#turn').onclick=()=>choose(3-owner)
+window.resetTurn=()=>{owner=1;release();$('#turns').hidden=true;$('#rom').disabled=!!nes;$('#pause').disabled=!nes}
+for(const x of document.querySelectorAll('#turns button'))x.onclick=()=>choose(Number(x.dataset.p))
 for(const ev of ['keydown','keyup'])window.addEventListener(ev,e=>{
  if(guest||!KEYS[e.code]||e.target.matches('input'))return
  e.preventDefault()

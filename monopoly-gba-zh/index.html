@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>大富翁 線上雙人</title>
+<title>大富翁 線上多人</title>
 <link rel="icon" href="data:,">
 <style>
   :root {
@@ -139,19 +139,19 @@ details{padding:12px;line-height:1.7}summary{cursor:pointer;font-weight:bold}
 body.play #bar{z-index:4}body.play #bar .minor{display:none}
 @media(max-width:380px){#pad{--u:8vw}#middle button{font-size:9px}}
 </style>
-<style>#guide{width:100%;padding:12px}#guide input{width:100%;font-size:16px;border:1px solid #baa892;border-radius:9px;padding:12px}#guide details{border-bottom:1px solid var(--line)}#guide b{color:#941c30}body.play:not(.guest) #bar #turn:not([hidden]){display:inline-flex}body.play #local{display:none}#feed{z-index:1}#relay{z-index:2}</style><header><h1>大富翁 線上雙人</h1><a href="../CNlist.html" class="btn">回紅白機</a></header>
+<style>#guide{width:100%;padding:12px}#guide input{width:100%;font-size:16px;border:1px solid #baa892;border-radius:9px;padding:12px}#guide details{border-bottom:1px solid var(--line)}#guide b{color:#941c30}body.play:not(.guest) #bar #turns:not([hidden]){display:inline-flex}#turns{display:inline-flex;gap:6px;align-items:center}#turns[hidden],body.guest #turns{display:none}#turns button:disabled{opacity:.35}#turns button[aria-pressed=true],#turns button[aria-pressed=true]:hover{background:#941c30;color:#fff;font-weight:bold}body.play #local{display:none}#feed{z-index:1}#relay{z-index:2}</style><header><h1>大富翁 線上多人</h1><a href="../CNlist.html" class="btn">回紅白機</a></header>
 <main><section id="stage">
 <div id="local"><label class="btn primary">選擇大富翁 ROM<input hidden type="file" id="rom" accept=".gba"></label>
 <button class="btn primary" id="again" hidden>▶ 開始遊戲</button>
 <p id="hint">房主只要選一次原版歐版 ROM，之後打開網頁就會自動開始。朋友不需要 ROM，輸入房號即可加入。遊戲檔只留在你的裝置，不會上傳。</p></div>
-<div id="lobby"><button class="btn primary" id="host">建立房間</button><input id="roomcode" placeholder="8 碼房號" maxlength="8" inputmode="numeric" autocomplete="off"><button class="btn" id="join">加入 2P</button><button hidden class="btn primary" id="invite">複製邀請連結</button><button hidden class="btn" id="leave">離開房間</button><output id="notice">房主先選遊戲，再建立房間</output></div>
+<div id="lobby"><button class="btn primary" id="host">建立房間</button><input id="roomcode" placeholder="8 碼房號" maxlength="8" inputmode="numeric" autocomplete="off"><button class="btn" id="join">加入房間</button><button hidden class="btn primary" id="invite">複製邀請連結</button><button hidden class="btn" id="leave">離開房間</button><output id="notice">房主先選遊戲，再建立房間</output></div>
 <div id="screenWrap">
       <video hidden autoplay muted playsinline id="feed"></video><img hidden id="relay" alt="2P"><canvas id="screen" width="240" height="160"></canvas>
       <div id="overlay">大富翁</div></div><div id="pad"><div id="cross"><button style="grid-column:2" data-k="4">▲</button><button style="grid-column:1" data-k="6">◀</button><i></i><button data-k="7">▶</button><button style="grid-column:2" data-k="5">▼</button></div><div id="middle"><button data-k="8">L</button><button data-k="9">R</button><button data-k="2">SELECT</button><button data-k="3">START</button></div><div id="actions"><button data-k="1">B</button><button data-k="0">A</button></div></div>
-<div id="bar"><button class="btn" id="turn" hidden>交給 2P</button><button class="btn minor" id="pause" disabled>暫停</button><button class="btn" id="bFull">全螢幕</button></div>
+<div id="bar"><span id="turns" role="group" aria-label="輪到誰" hidden><b>輪到</b><button class="btn" data-p="1">1P</button><button class="btn" data-p="2">2P</button><button class="btn" data-p="3">3P</button><button class="btn" data-p="4">4P</button></span><button class="btn minor" id="pause" disabled>暫停</button><button class="btn" id="bFull">全螢幕</button></div>
 </section>
-<details open><summary>大富翁｜雙人輪流玩法</summary>
-開啟歐版 ROM（Europe，En,Fr,De,Es）會自動變成繁體中文。語言請選 English，再加入兩位真人玩家。遊戲提示換人時，由房主按「交給 2P」或「收回 1P」。拍賣、交易時也能交棒。雙方共用畫面，聲音由房主播放。<br>
+<details open><summary>大富翁｜2～4 人輪流玩法</summary>
+開啟歐版 ROM（Europe，En,Fr,De,Es）會自動變成繁體中文。語言請選 English，再依人數加入 2～4 位真人玩家。遊戲提示換人時，由房主按 1P～4P 指定輪到誰操作。拍賣、交易時也能交棒。雙方共用畫面，聲音由房主播放。<br>
 方向鍵移動，A 確認、B 返回。鍵盤用 Z、X、Enter、Shift、Q、W 操作 A、B、START、SELECT、L、R。</details>
 <div id="guide"></div>
 <small>mGBA WebAssembly 2.7.1 · <a href="https://github.com/thenick775/mgba/tree/feature/wasm">原始碼</a> · MPL-2.0</small>
